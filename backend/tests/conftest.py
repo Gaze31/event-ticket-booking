@@ -1,21 +1,28 @@
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
 
+from app import models
+from app.database import Base, get_db
 from app.main import app
 
 @pytest.fixture
-def client():
-    """A test client that calls our API without starting a real server."""
-    return TestClient(app)
-
-def test_register_returns_created_user_without_password(client):
-    response = client.post(
-        "/api/auth/register",
-        json = {"email": "asha@example.com", "password":"Secret123"},
+def client(tmp_path):
+    """A test client backend by a brand-new database file for every test."""
+    engine = create_engine(
+        f"sqlite:///{tmp_path / 'test.db'}",
+        connect_args={"check_same_thread": False},
     )
+    Base.metadata.create_all(engine)
+    testing_session = sessionmaker(bind=engine, autoflush=False)
 
-    assert response.status_code == 201
-    body = response.json()
-    assert body["email"] == "asha@example.com"
-    assert "id" in body
-    assert "password" not in body
+    def override_get_db():
+        db = testing_session()
+        try:
+            yield db
+        finally:
+            db.close()
+    app.dependency_overrides[get_db] = override_get_db
+    yield TestClient(app)
+    app.dependency_overrides.clear()            
