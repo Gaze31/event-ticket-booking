@@ -9,3 +9,25 @@ def test_register_returns_created_user_without_password(client):
     assert body["email"] == "asha@example.com"
     assert "id" in body
     assert "password" not in body
+
+def test_register_rejects_duplicate_email(client):
+    payload = {"email": "asha@example.com","password": "Secret123"}
+    client.post("/api/auth/register", json = payload)
+
+    response = client.post("/api/auth/register", json = payload)
+
+    assert response.status_code == 409
+    assert "already" in response.json()["detail"].lower()
+
+def test_register_gives_each_user_a_different_id(client):
+    first = client.post(
+        "/api/auth/register",
+        json ={"email": "a@example.com", "password":"Secret123"},
+    )    
+    second = client.post(
+        "/api/auth/register",
+        json = {"email": "b@example.com", "password": "Secret123"},
+    )
+
+
+    assert first.json()["id"] != second.json()["id"]
