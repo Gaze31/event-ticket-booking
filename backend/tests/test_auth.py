@@ -1,3 +1,38 @@
+def register_user(client, email="asha@example.com", password="Secret123"):
+    return client.post(
+        "/api/auth/register",
+        json={"email": email, "password":password},
+    )
+
+def test_login_with_correct_password_returns_token(client):
+    register_user(client)
+
+    response = client.post(
+        "/api/auth/login",
+        json={"email": "asha@example.com","password":"Secret123"},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["token_type"] == "bearer"
+    assert body["access_token"]
+
+def test_login_with_wrong_password_is_rejected(client):
+    register_user(client)
+
+    response = client.post(
+        "/api/auth/login",
+        json={"email":"asha@example.com", "password":"WrongPass1"},
+    )
+    assert response.status_code == 401
+def test_login_with_unknown_email_is_rejected(client):
+    response = client.post(
+        "/api/auth/login",
+        json={"email":"nobody@example.com", "password":"Secret123"}
+    )    
+
+    assert response.status_code == 401
+
 def test_register_returns_created_user_without_password(client):
     response = client.post(
         "/api/auth/register",

@@ -1,4 +1,6 @@
 import bcrypt
+import jwt
+from datetime import datetime, timedelta, timezone
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, EmailStr
 from sqlalchemy import select
@@ -12,9 +14,32 @@ app = FastAPI()
 #Create the tables if they dont exist yet 
 Base.metadata.create_all(bind=engine)
 
+SECRET_KEY = "change-me-before-deploying"
+ALGORITHM = "HS256"
+TOKEN_MINUTES = 60
+
 class RegisterRequest(BaseModel):
     email:EmailStr
     password:str
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password:str
+
+def create_access_token(user:User) -> str:
+    expires = datetime.now(timezone.utc) + timedelta(minutes = TOKEN_MINUTES)
+    claims = {"sub": str(user.id), "role":user.role,"exp": expires}
+    return jwt.encode(claims, SECRET_KEY, algorithm=ALGORITHM)
+
+@app.post("/api/auth/login")
+def login(payload: LoginRequest, db: Session = Depends(get_db)):
+    user = db.scalar(select(User).where(User.email == payload.email))
+    password_ok = user is not None and bcrypt.checkpw(
+        payload.password.encode(), user.password_hash.encode()
+    )
+    if not password_ok:
+        raise HTTPException(status_code = 401, detail="Invalid email or password")
+    return {"access_token": create_access_token(user), "token_type":"bearer"}
 
 @app.post("/api/auth/register", status_code = 201)
 def register(payload: RegisterRequest, db:Session = Depends(get_db)):
