@@ -1,5 +1,6 @@
 import bcrypt
 import jwt
+import os
 from datetime import datetime, timedelta, timezone
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, EmailStr
@@ -14,7 +15,9 @@ app = FastAPI()
 #Create the tables if they dont exist yet 
 Base.metadata.create_all(bind=engine)
 
-SECRET_KEY = "change-me-before-deploying"
+SECRET_KEY = os.environ.get(
+    "SECRET_KEY", "dev-only-secret-change-me-before-deploying-1234567890"
+)
 ALGORITHM = "HS256"
 TOKEN_MINUTES = 60
 
