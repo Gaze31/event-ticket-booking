@@ -66,3 +66,36 @@ def test_register_gives_each_user_a_different_id(client):
 
 
     assert first.json()["id"] != second.json()["id"]
+
+
+def login_token(client, email="asha@example.com", password="Secret123"):
+    register_user(client, email, password)
+    response = client.post(
+        "/api/auth/login",
+        json={"email":email, "password":password},
+    )
+    return response.json()["access_token"]
+
+def test_me_requires_a_token(client):
+    response = client.get("/api/users/me")
+
+    assert response.status_code == 401
+
+def test_me_rejects_an_invalid_token(client):
+    response = client.get(
+        "/api/users/me",
+        headers={"Authorization": "Bearer not-a-real-token"},
+    )
+
+    assert response.status_code == 401
+
+def test_me_returns_the_logged_in_user(client):
+    token = login_token(client)
+
+    response = client.get(
+        "/api/users/me",
+        headers={"Authorization":f"Bearer {token}"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["email"] == "asha@example.com"
