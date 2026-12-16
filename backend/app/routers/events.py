@@ -25,3 +25,10 @@ def create_event(payload:EventCreate, db:Session = Depends(get_db)):
     db.commit()
     db.refresh(event)
     return event
+
+@router.get("", response_model=list[EventRead])
+def list_events(category:str | None = None, db:Session = Depends(get_db)):
+    query = select(Event).order_by(Event.starts_at)
+    if category is not None:
+        query = query.where(Event.category == category)
+    return db.scalars(query).all()    

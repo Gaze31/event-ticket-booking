@@ -44,3 +44,39 @@ def test_event_code_must_be_unique(client, admin_headers):
 
     assert response.status_code == 409
     assert "code" in response.json()["detail"].lower()
+
+def test_list_events_is_empty_at_first(client):
+    response = client.get("/api/events")
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+def test_anyone_can_list_events(client, admin_headers):
+    client.post("/api/events", json=event_payload(), headers=admin_headers)
+    client.post(
+        "/api/events",
+        json = event_payload(code="CONC-002", name = "Jazz Night"),
+        headers = admin_headers,
+    )
+
+    response = client.get("/api/events")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+
+def test_list_events_can_filter_by_category(client, admin_headers):
+    client.post("/api/events", json=event_payload(), headers=admin_headers)
+    client.post(
+        "/api/events",
+        json=event_payload(code="SPORT-001", name="Cricket Final", category="sports"),
+        headers=admin_headers,
+    )
+
+    response = client.get("/api/events", params={"category":"sports"})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body) == 1
+    assert body[0]["code"] == "SPORT-001"
+
+
