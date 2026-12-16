@@ -1,0 +1,37 @@
+from datetime import datetime, timezone
+
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
+
+class EventCreate(BaseModel):
+    code: str = Field(min_length=1, max_length=50)
+    name: str = Field(min_length=1, max_length=200)
+    venue: str = Field(min_length=1, max_length=200)
+    category: str = Field(min_length=1, max_length=50)
+    starts_at: datetime
+    ticket_price: float = Field(ge=0)
+    seats_available: int =Field(ge=0)
+
+    @field_validator("starts_at")
+    @classmethod
+    def starts_at_to_navie_utc(cls, value:datetime) -> datetime:
+        if value.tzinfo is None:
+            return value
+        return value.astimezone(timezone.utc).replace(tzinfo=None)
+
+class EventRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    code: str
+    name: str
+    venue: str
+    category: str
+    starts_at: datetime
+    ticket_price: float
+    seats_available: int
+
+    @field_serializer("starts_at")
+    def starts_at_as_utc(self, value:datetime) -> str:
+        return value.replace(tzinfo=timezone.utc).isoformat()    
+
+    

@@ -1,4 +1,6 @@
-from sqlalchemy import String
+from datetime import datetime
+
+from sqlalchemy import DateTime, Float, Integer,String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -10,3 +12,15 @@ class User(Base):
     email:Mapped[str] = mapped_column(String(255), unique=True, index =True)
     password_hash: Mapped[str]= mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(20), default="user")
+
+class Event(Base):
+    __tablename__ = "events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(50), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    venue: Mapped[str] = mapped_column(String(200))
+    category: Mapped[str] = mapped_column(String(50), index=True)
+    starts_at: Mapped[datetime] = mapped_column(DateTime)  # stored in UTC
+    ticket_price: Mapped[float] = mapped_column(Float)
+    seats_available: Mapped[int] = mapped_column(Integer)

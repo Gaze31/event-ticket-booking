@@ -31,7 +31,7 @@ def test_normal_user_cannot_create_an_event(client, user_headers):
     assert response.status_code == 403
 
 def test_creating_an_event_requires_login(client):
-    response = client.post("api/events", json= event_payload())
+    response = client.post("/api/events", json= event_payload())
 
     assert response.status_code == 401
 
@@ -43,4 +43,4 @@ def test_event_code_must_be_unique(client, admin_headers):
     )
 
     assert response.status_code == 409
-    assert "code" in response.json()["deatil"].lower()
+    assert "code" in response.json()["detail"].lower()
