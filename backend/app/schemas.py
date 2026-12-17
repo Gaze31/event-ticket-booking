@@ -34,4 +34,16 @@ class EventRead(BaseModel):
     def starts_at_as_utc(self, value:datetime) -> str:
         return value.replace(tzinfo=timezone.utc).isoformat()    
 
-    
+class BookingCreate(BaseModel):
+    event_id: int
+    quantity: int
+
+
+class BookingRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    event_id: int
+    quantity: int
+    total_price: float
+    status: str    

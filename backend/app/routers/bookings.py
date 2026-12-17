@@ -1,0 +1,34 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from app.auth import get_current_user
+from app.database import get_db
+from app.models import Booking, Event, User
+from app.schemas import BookingCreate, BookingRead
+
+router = APIRouter(prefix="/api/bookings", tags=["bookings"])
+
+
+@router.post("", response_model=BookingRead, status_code=201)
+def create_booking(
+    payload: BookingCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    event = db.get(Event, payload.event_id)
+    if event is None:
+        raise HTTPException(status_code=404, detail="Event not found")
+    if payload.quantity > event.seats_available:
+        raise HTTPException(status_code=409, detail="Not enough seats available")
+
+    event.seats_available -= payload.quantity
+    booking = Booking(
+        user_id=current_user.id,
+        event_id=event.id,
+        quantity=payload.quantity,
+        total_price=event.ticket_price * payload.quantity,
+    )
+    db.add(booking)
+    db.commit()
+    db.refresh(booking)
+    return booking

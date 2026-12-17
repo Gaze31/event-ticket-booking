@@ -7,11 +7,11 @@ from sqlalchemy.orm import Session
 from app.auth import create_access_token, get_current_user
 from app.database import Base, engine, get_db
 from app.models import User
-from app.routers import events
+from app.routers import bookings,events
 
 app = FastAPI()
 app.include_router(events.router)
-
+app.include_router(bookings.router)
 # Create the tables if they don't exist yet (a simple shortcut for now).
 Base.metadata.create_all(bind=engine)
 
