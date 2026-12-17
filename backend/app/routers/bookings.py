@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from sqlalchemy import select
 
 from app.auth import get_current_user
 from app.database import get_db
@@ -32,3 +33,15 @@ def create_booking(
     db.commit()
     db.refresh(booking)
     return booking
+
+@router.get("", response_model=list[BookingRead])
+def list_my_bookings(
+    db:Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    query = (
+        select(Booking)
+        .where(Booking.user_id == current_user.id)
+        .order_by(Booking.id) 
+    )
+    return db.scalars(query).all()

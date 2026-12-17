@@ -36,7 +36,7 @@ class EventRead(BaseModel):
 
 class BookingCreate(BaseModel):
     event_id: int
-    quantity: int
+    quantity: int = Field(ge=1, le=10)
 
 
 class BookingRead(BaseModel):

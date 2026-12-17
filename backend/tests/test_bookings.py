@@ -52,3 +52,61 @@ def test_cannot_book_more_seats_than_available(client, admin_headers, user_heade
 
     assert response.status_code == 409
     assert "seats" in response.json()["detail"].lower()
+
+def test_user_sees_only_their_own_bookings(client, admin_headers, user_headers):
+    event = make_event(client, admin_headers)
+    client.post(
+        "/api/bookings",
+        json={"event_id": event["id"], "quantity": 2},
+        headers=user_headers,
+    )
+
+    mine = client.get("/api/bookings", headers=user_headers)
+    others = client.get("/api/bookings", headers=admin_headers)
+
+    assert mine.status_code == 200
+    assert len(mine.json()) == 1
+    assert mine.json()[0]["quantity"] == 2
+    assert others.json() == []
+
+
+def test_listing_bookings_requires_login(client):
+    response = client.get("/api/bookings")
+
+    assert response.status_code == 401    
+
+def test_cannot_book_zero_tickets(client, admin_headers, user_headers):
+    event = make_event(client, admin_headers)
+
+    response = client.post(
+        "/api/bookings",
+        json={"event_id": event["id"], "quantity": 0},
+        headers=user_headers,
+    )
+
+    assert response.status_code == 422
+
+
+def test_cannot_book_more_than_ten_tickets_at_once(
+    client, admin_headers, user_headers
+):
+    event = make_event(client, admin_headers, seats=100)
+
+    response = client.post(
+        "/api/bookings",
+        json={"event_id": event["id"], "quantity": 11},
+        headers=user_headers,
+    )
+
+    assert response.status_code == 422
+
+
+def test_booking_a_missing_event_returns_404(client, user_headers):
+    response = client.post(
+        "/api/bookings",
+        json={"event_id": 9999, "quantity": 1},
+        headers=user_headers,
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Event not found"
