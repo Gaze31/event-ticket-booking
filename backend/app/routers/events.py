@@ -31,4 +31,11 @@ def list_events(category:str | None = None, db:Session = Depends(get_db)):
     query = select(Event).order_by(Event.starts_at)
     if category is not None:
         query = query.where(Event.category == category)
-    return db.scalars(query).all()    
+    return db.scalars(query).all()  
+
+@router.get("/{event_id}", response_model=EventRead)
+def get_event(event_id: int, db:Session = Depends(get_db)):
+    event = db.get(Event, event_id)
+    if event is None:
+        raise HTTPException(status_code=404, detail="Event not found")
+    return event  

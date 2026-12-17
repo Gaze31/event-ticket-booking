@@ -80,3 +80,18 @@ def test_list_events_can_filter_by_category(client, admin_headers):
     assert body[0]["code"] == "SPORT-001"
 
 
+def test_get_one_event(client, admin_headers):
+    created = client.post(
+        "/api/events", json=event_payload(), headers= admin_headers
+    ).json()
+
+    response = client.get(f"/api/events/{created['id']}")
+
+    assert response.status_code == 200
+    assert response.json()["code"] == "CONC-001"
+
+def test_get_missing_event_returns_404(client):
+    response = client.get("/api/events/9999")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Event not found"
