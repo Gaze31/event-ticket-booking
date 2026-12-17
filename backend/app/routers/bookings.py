@@ -45,3 +45,24 @@ def list_my_bookings(
         .order_by(Booking.id) 
     )
     return db.scalars(query).all()
+
+@router.post("/{booking_id}/cancel", response_model=BookingRead)
+def cancel_booking(
+    booking_id: int,
+    db:Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    booking = db.get(Booking, booking_id)
+    if booking is None or booking.user_id != current_user.id:
+        raise HTTPException(status_code = 404, detail="Booking not found")
+    if booking.status == "cancelled":
+        raise HTTPException(status_code = 409, detail="Booking already cancelled")
+
+    event = db.get(Event, booking.event_id)
+    event.seats_available += booking.quantity
+    booking.status = "cancelled"
+    db.commit()
+    db.refresh(booking)
+    return booking
+
+

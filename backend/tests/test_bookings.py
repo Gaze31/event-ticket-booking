@@ -110,3 +110,53 @@ def test_booking_a_missing_event_returns_404(client, user_headers):
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Event not found"
+
+def book(client, user_headers, event_id, quantity=3):
+    response = client.post(
+        "/api/bookings",
+        json={"event_id": event_id, "quantity": quantity},
+        headers=user_headers,
+    )
+    return response.json()
+
+
+def test_user_can_cancel_a_booking_and_seats_return(
+    client, admin_headers, user_headers
+):
+    event = make_event(client, admin_headers)
+    booking = book(client, user_headers, event["id"], 3)
+
+    response = client.post(
+        f"/api/bookings/{booking['id']}/cancel", headers=user_headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "cancelled"
+    updated = client.get(f"/api/events/{event['id']}").json()
+    assert updated["seats_available"] == 100
+
+
+def test_cancelling_twice_returns_409_and_seats_do_not_double(
+    client, admin_headers, user_headers
+):
+    event = make_event(client, admin_headers)
+    booking = book(client, user_headers, event["id"], 3)
+    url = f"/api/bookings/{booking['id']}/cancel"
+    client.post(url, headers=user_headers)
+
+    second = client.post(url, headers=user_headers)
+
+    assert second.status_code == 409
+    updated = client.get(f"/api/events/{event['id']}").json()
+    assert updated["seats_available"] == 100
+
+
+def test_cannot_cancel_someone_elses_booking(client, admin_headers, user_headers):
+    event = make_event(client, admin_headers)
+    booking = book(client, user_headers, event["id"], 3)
+
+    response = client.post(
+        f"/api/bookings/{booking['id']}/cancel", headers=admin_headers
+    )
+
+    assert response.status_code == 404
