@@ -44,3 +44,13 @@ def test_no_relevant_sources_means_no_llm_call():
     result = answer_question("capital of France?", kb, fake_llm)
 
     assert result == {"answer": NO_ANSWER, "sources": []}
+
+def test_refusal_from_the_llm_returns_no_sources():
+    kb = FakeKnowledgeBase([("Entry: gates open at 6", 0.6)])
+
+    def fake_llm(prompt):
+        return "I don't know based on the event policies. [1]"
+
+    result = answer_question("Can I bring my dog?", kb, fake_llm)
+
+    assert result == {"answer": NO_ANSWER, "sources": []}

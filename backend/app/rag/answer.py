@@ -20,5 +20,7 @@ def answer_question(question, kb, llm, k: int = 3, min_score: float = 0.5) -> di
         return {"answer": NO_ANSWER, "sources": []}
 
     sources = [text for text, _ in results]
-    reply = llm(build_prompt(question, sources))
+    reply = llm(build_prompt(question, sources)).strip()
+    if NO_ANSWER in reply:
+        return {"answer": NO_ANSWER, "sources": []}
     return {"answer": reply, "sources": sources}
