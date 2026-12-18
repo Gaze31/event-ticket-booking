@@ -12,6 +12,9 @@ questions = [
     "How many tickets can I buy at once?",
     "Can I get my seats back if I cancel?",
     "What time do the doors open?",
+    "What is the capital of France?",
+    "Can I bring my dog to the concert?",
+    "How do I bake a chocolate cake?",
 ]
 
 for question in questions:
