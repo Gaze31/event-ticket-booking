@@ -7,7 +7,7 @@ engine = create_engine(
     DATABASE_URL,
     connect_args ={"check_same_thread": False},
 )
-SessionLocal = sessionmaker(bind= engine, autoflash = False)
+SessionLocal = sessionmaker(bind=engine, autoflush=False)
 
 class Base(DeclarativeBase):
     """Parent class for every database table."""
