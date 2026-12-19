@@ -12,6 +12,8 @@ from app.models import User
 SECRET_KEY = os.environ.get(
     "SECRET_KEY", "dev-only-secret-change-me-before-deploying-1234567890"
 )
+if os.environ.get("APP_ENV") == "production" and SECRET_KEY.startswith("dev-only"):
+    raise RuntimeError("Set SECRET_KEY before running in production")
 ALGORITHM = "HS256"
 TOKEN_MINUTES = 60
 

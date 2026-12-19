@@ -16,6 +16,12 @@ app.include_router(events.router)
 app.include_router(bookings.router)
 app.include_router(assistant.router)
 
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
 # Create the tables if they don't exist yet (a simple shortcut for now).
 Base.metadata.create_all(bind=engine)
 
