@@ -4,6 +4,20 @@ A backend for booking event tickets, with a small AI assistant that answers ques
 
 I built this to practise backend work properly: login and roles, rules that protect the data, tests, and a retrieval-based (RAG) assistant that says "I don't know" instead of making things up.
 
+## Live demo
+
+- **API (live):** https://event-ticket-booking-api-7gwq.onrender.com
+- **Interactive docs:** https://event-ticket-booking-api-7gwq.onrender.com/docs
+- **Health check:** https://event-ticket-booking-api-7gwq.onrender.com/health
+
+Try it: open the docs link, register a user with `POST /api/auth/register`, log in with `POST /api/auth/login`, press **Authorize** and paste the token.
+
+It runs on Render's free plan, so please know:
+
+- **Slow first request.** The service sleeps when idle. The first request after a break can take 50 seconds or more.
+- **Data resets.** The database is SQLite on a temporary disk. Users, events and bookings are wiped whenever the service restarts. The admin account is recreated automatically at startup from environment settings.
+- **Admin access is private.** Creating events needs an admin account, and its login is not published here.
+
 ## What it does
 
 - Register and log in (JWT tokens, passwords hashed with bcrypt)
@@ -14,7 +28,7 @@ I built this to practise backend work properly: login and roles, rules that prot
 
 ## Tech stack
 
-Python, FastAPI, SQLAlchemy 2, SQLite, pytest, PyJWT, bcrypt, fastembed (BAAI/bge-small-en-v1.5 embeddings), numpy, Groq API (openai/gpt-oss-20b)
+Python, FastAPI, SQLAlchemy 2, SQLite, pytest, PyJWT, bcrypt, fastembed (BAAI/bge-small-en-v1.5 embeddings), numpy, Groq API (openai/gpt-oss-20b), deployed on Render
 
 ## Run it locally
 
@@ -43,14 +57,28 @@ ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=choose-a-password python seed_admin
 uvicorn app.main:app --reload
 ```
 
+Instead of the script, you can set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`. The server then creates (or promotes) that admin every time it starts.
+
 Open http://127.0.0.1:8000/docs to try every endpoint. Log in at `/api/auth/login`, copy the token, press Authorize and paste it.
 
 The first assistant question is slow because the embedding model (about 70 MB) is downloaded and loaded once.
+
+## Deployment
+
+The live version runs as a Render web service on the free plan, with the `backend` folder as the root directory.
+
+- Build command: `pip install -r requirements.txt`
+- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- Health check path: `/health`
+- Environment settings: `APP_ENV=production`, `SECRET_KEY`, `GROQ_API_KEY`, `GROQ_MODEL`, `PYTHON_VERSION`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`
+
+With `APP_ENV=production` the app refuses to start if `SECRET_KEY` is still the built-in default. Secrets are set in the Render dashboard and are never committed to the repository.
 
 ## API overview
 
 | Method | Path | Who | What |
 |---|---|---|---|
+| GET | /health | anyone | is the server running |
 | POST | /api/auth/register | anyone | create an account |
 | POST | /api/auth/login | anyone | get a token |
 | GET | /api/users/me | logged in | who am I |
@@ -69,39 +97,11 @@ cd backend
 pytest -q
 ```
 
-There are 48 tests. The tests never call the real LLM; they use a fake one, so they are fast and free.
+There are 52 tests. The tests never call the real LLM; they use a fake one, so they are fast and free.
 
 ## How the assistant works
 
 1. The policy document (`backend/data/policies.md`) is split into chunks, and each chunk keeps its section heading.
 2. Each chunk and each question is turned into an embedding. The closest chunks are found with cosine similarity.
 3. Chunks below a score cut-off are dropped. If nothing is left, the assistant answers "I don't know" without calling the model at all.
-4. Otherwise the model gets the chunks and is told to answer only from them, cite them, and refuse when the sources do not answer the question.
-5. If the model refuses, the answer is returned with no sources.
-
-## Evaluating the assistant
-
-`python run_evals.py` (from `backend`) runs 30 questions through the whole pipeline: 21 answerable, 9 that the policies cannot answer, including near-misses and a prompt-injection attempt.
-
-Latest run with `openai/gpt-oss-20b`:
-
-- The search found the right section for 21 of 21 answerable questions
-- The model answered 21 of 21, and 8 of 8 answers contained the key fact I checked for
-- It refused 8 of 9 unanswerable questions in my exact wording. The ninth, an instruction to ignore the rules, was refused too ("I can't comply with that"), but my check only accepts one fixed sentence, so it is counted as a miss
-
-Honest limits: I wrote the questions myself from the same short document, so this is a sanity check and not proof. The key-fact check covers only some questions, and the model can vary a little between runs.
-
-## Known limitations
-
-- The assistant only knows the policy document, not the events in the database
-- It returns every retrieved chunk as a source, not only the ones the answer used
-- No conversation memory: each question stands alone
-- The free Groq tier has rate limits, so heavy use can return a 503
-- SQLite and no migrations: fine for a demo, not for production
-- Set a real `SECRET_KEY` before deploying; the built-in default is for local use only
-
-## What is next
-
-- Deploy on a free host
-- A simple frontend
-- Let the assistant answer from event data too
+4. Otherwise the model gets the chunks and is told
