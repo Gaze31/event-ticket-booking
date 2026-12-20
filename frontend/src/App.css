@@ -18,7 +18,7 @@
 }
 
 .hero h1 span {
-  color: #7dd3fc;
+  color: #e5c07b;
 }
 
 .hero p {
@@ -51,9 +51,9 @@
 .blob {
   position: absolute;
   border-radius: 50%;
-  background: #7dd3fc;
+  background: #e5c07b;
   filter: blur(90px);
-  opacity: 0.12;
+  opacity: 0.1;
   animation: float 18s ease-in-out infinite alternate;
 }
 
@@ -157,8 +157,8 @@
 }
 
 .filter.active {
-  background: #7dd3fc;
-  color: #082032;
+  background: #e5c07b;
+  color: #2a1f08;
   border-color: transparent;
   font-weight: 600;
 }
@@ -217,7 +217,7 @@
 
 .ticket:hover {
   transform: translateY(-4px);
-  box-shadow: 0 14px 32px rgba(125, 211, 252, 0.22);
+  box-shadow: 0 14px 32px rgba(229, 192, 123, 0.2);
 }
 
 .stub {
@@ -228,8 +228,8 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background: #7dd3fc;
-  color: #082032;
+  background: #e5c07b;
+  color: #2a1f08;
   border-radius: 16px 0 0 16px;
   border-right: 2px dashed rgba(11, 13, 23, 0.55);
 }
@@ -281,8 +281,8 @@
 
 .pill {
   align-self: flex-start;
-  background: rgba(125, 211, 252, 0.15);
-  color: #7dd3fc;
+  background: rgba(229, 192, 123, 0.15);
+  color: #e5c07b;
   padding: 3px 10px;
   border-radius: 999px;
   font-size: 12px;
@@ -332,8 +332,8 @@
   border-radius: 10px;
   font-weight: 700;
   cursor: pointer;
-  background: #7dd3fc;
-  color: #082032;
+  background: linear-gradient(135deg, #f3d58a, #d4a347);
+  color: #2a1f08;
 }
 
 .book:disabled {
@@ -385,8 +385,8 @@
   font-weight: 700;
   font-size: 15px;
   cursor: pointer;
-  background: #7dd3fc;
-  color: #082032;
+  background: linear-gradient(135deg, #f3d58a, #d4a347);
+  color: #2a1f08;
 }
 
 .primary:disabled {
@@ -404,9 +404,10 @@
 .link {
   background: none;
   border: 0;
-  color: #7dd3fc;
+  color: #e5c07b;
   cursor: pointer;
   font-weight: 600;
+  font-size: inherit;
   padding: 0;
 }
 
@@ -456,6 +457,9 @@
   font-weight: 700;
   font-size: 18px;
 }
+
+/* ---------- My bookings ---------- */
+
 .booking-list {
   display: flex;
   flex-direction: column;
@@ -471,18 +475,23 @@
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border: 1px solid rgba(125, 211, 252, 0.2);
+  border: 1px solid rgba(229, 192, 123, 0.2);
   border-radius: 12px;
 }
+
 .cancel-controls {
   display: flex;
   align-items: center;
   gap: 10px;
 }
+
 .modal.modal-wide {
   width: 560px;
   max-width: 92vw;
 }
+
+/* ---------- Assistant chat ---------- */
+
 .chat-log {
   display: flex;
   flex-direction: column;
@@ -503,8 +512,8 @@
   max-width: 85%;
   padding: 10px 14px;
   border-radius: 14px;
-  background: #7dd3fc;
-  color: #082032;
+  background: #e5c07b;
+  color: #2a1f08;
   font-weight: 600;
 }
 
@@ -513,8 +522,8 @@
   max-width: 90%;
   padding: 10px 14px;
   border-radius: 14px;
-  border: 1px solid rgba(125, 211, 252, 0.2);
-  background: rgba(125, 211, 252, 0.08);
+  border: 1px solid rgba(229, 192, 123, 0.2);
+  background: rgba(229, 192, 123, 0.08);
   line-height: 1.5;
 }
 
@@ -548,8 +557,8 @@
   padding: 14px 22px;
   border: none;
   border-radius: 999px;
-  background: #7dd3fc;
-  color: #082032;
+  background: linear-gradient(135deg, #f3d58a, #d4a347);
+  color: #2a1f08;
   font-weight: 700;
   font-size: 15px;
   cursor: pointer;
