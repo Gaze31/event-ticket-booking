@@ -12,7 +12,7 @@ from app.database import Base, engine, get_db
 from app.models import User
 from app.routers import bookings,events
 from app.routers import assistant, bookings, events
-from app.seed import ensure_admin_from_env
+from app.seed import ensure_admin_from_env, ensure_demo_events_from_env
 
 
 app = FastAPI()
@@ -37,6 +37,7 @@ def health():
 # Create the tables if they don't exist yet (a simple shortcut for now).
 Base.metadata.create_all(bind=engine)
 ensure_admin_from_env()
+ensure_demo_events_from_env()
 
 
 class RegisterRequest(BaseModel):
