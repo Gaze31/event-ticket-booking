@@ -1,4 +1,7 @@
 import bcrypt
+import os
+
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, EmailStr
 from sqlalchemy import select
@@ -17,6 +20,14 @@ app.include_router(events.router)
 app.include_router(bookings.router)
 app.include_router(assistant.router)
 
+origins = os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/health")
 def health():
