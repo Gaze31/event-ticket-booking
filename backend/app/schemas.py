@@ -47,3 +47,6 @@ class BookingRead(BaseModel):
     quantity: int
     total_price: float
     status: str    
+
+class BookingCancel(BaseModel):
+    quantity: int | None = Field(default=None, ge=1)

@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+import pytest
 
 
 def make_event(client, admin_headers, seats=100):
@@ -160,3 +161,67 @@ def test_cannot_cancel_someone_elses_booking(client, admin_headers, user_headers
     )
 
     assert response.status_code == 404
+
+def test_partial_cancel_keeps_booking_and_returns_only_those_seats(
+    client, admin_headers, user_headers
+):
+    event = make_event(client, admin_headers)
+    booking = book(client, user_headers, event["id"], 3)
+
+    response = client.post(
+        f"/api/bookings/{booking['id']}/cancel",
+        json={"quantity": 1},
+        headers=user_headers,
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "confirmed"
+    assert body["quantity"] == 2
+    assert body["total_price"] == pytest.approx(booking["total_price"] / 3 * 2)
+    updated = client.get(f"/api/events/{event['id']}").json()
+    assert updated["seats_available"] == 98
+
+
+def test_cannot_cancel_more_tickets_than_booked(client, admin_headers, user_headers):
+    event = make_event(client, admin_headers)
+    booking = book(client, user_headers, event["id"], 3)
+
+    response = client.post(
+        f"/api/bookings/{booking['id']}/cancel",
+        json={"quantity": 4},
+        headers=user_headers,
+    )
+
+    assert response.status_code == 400
+    updated = client.get(f"/api/events/{event['id']}").json()
+    assert updated["seats_available"] == 97
+
+
+def test_cancel_quantity_zero_is_rejected(client, admin_headers, user_headers):
+    event = make_event(client, admin_headers)
+    booking = book(client, user_headers, event["id"], 3)
+
+    response = client.post(
+        f"/api/bookings/{booking['id']}/cancel",
+        json={"quantity": 0},
+        headers=user_headers,
+    )
+
+    assert response.status_code == 422
+
+
+def test_cancelling_in_two_steps_ends_cancelled_and_all_seats_return(
+    client, admin_headers, user_headers
+):
+    event = make_event(client, admin_headers)
+    booking = book(client, user_headers, event["id"], 3)
+    url = f"/api/bookings/{booking['id']}/cancel"
+
+    client.post(url, json={"quantity": 1}, headers=user_headers)
+    last = client.post(url, json={"quantity": 2}, headers=user_headers)
+
+    assert last.status_code == 200
+    assert last.json()["status"] == "cancelled"
+    updated = client.get(f"/api/events/{event['id']}").json()
+    assert updated["seats_available"] == 100
