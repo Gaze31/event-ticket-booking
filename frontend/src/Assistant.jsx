@@ -44,12 +44,12 @@ export default function Assistant({ onClose }) {
             <div key={i} className="chat-pair">
               <div className="chat-q">{m.question}</div>
               <div className="chat-a">
-                {m.answer}
+                {m.answer.replace(/\*\*/g, "")}
                 {m.sources && m.sources.length > 0 && (
                   <details className="chat-sources">
                     <summary>Sources</summary>
                     {m.sources.map((s, j) => (
-                      <p key={j}>{s}</p>
+                      <p key={j}>[{j + 1}] {s}</p>
                     ))}
                   </details>
                 )}
