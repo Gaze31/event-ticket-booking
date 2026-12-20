@@ -1,0 +1,17 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #f2f3f8;
+  background-color: #0b0d17;
+  background-image:
+    linear-gradient(rgba(11, 13, 23, 0.55), rgba(11, 13, 23, 0.88)),
+    url("./assets/hero.jpg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
