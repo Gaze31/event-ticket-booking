@@ -5,7 +5,7 @@ You can book between 1 and 10 tickets in a single booking. If you need more than
 # Cancelling a booking
 
 You can cancel your own booking at any time. When you cancel, the seats go back on sale straight away. A booking that is already cancelled cannot be cancelled again.
-
+You can cancel only some of the tickets in a booking. The seats you cancel go back on sale straight away, and the rest of your booking stays confirmed. If you cancel all of the tickets, the whole booking is cancelled.
 # Ticket prices
 
 The total price is the ticket price multiplied by the number of tickets. The price is saved when you book, so a later price change does not affect your booking.
