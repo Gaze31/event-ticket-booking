@@ -3,6 +3,7 @@ import { clearToken, getToken, listEvents } from "./api";
 import AuthModal from "./AuthModal";
 import BookModal from "./BookModal";
 import MyBookings from "./MyBookings";
+import Assistant from "./Assistant";
 import "./App.css";
 
 function dateParts(isoString) {
@@ -34,6 +35,7 @@ export default function App() {
   const [filter, setFilter] = useState("all");
   const [showAuth, setShowAuth] = useState(false);
   const [showBookings, setShowBookings] = useState(false);
+  const [showAssistant, setShowAssistant] = useState(false);
   const [bookingEvent, setBookingEvent] = useState(null);
   const [notice, setNotice] = useState("");
   const [userEmail, setUserEmail] = useState(() =>
@@ -54,11 +56,13 @@ export default function App() {
 
     return () => clearTimeout(timer);
   }, []);
-    useEffect(() => {
+
+  useEffect(() => {
     function onExpired() {
       setUserEmail("");
       setBookingEvent(null);
       setShowBookings(false);
+      setShowAssistant(false);
       setShowAuth(true);
     }
     window.addEventListener("auth-expired", onExpired);
@@ -82,6 +86,7 @@ export default function App() {
     localStorage.removeItem("email");
     setUserEmail("");
     setShowBookings(false);
+    setShowAssistant(false);
   }
 
   function handleBookClick(event) {
@@ -90,6 +95,14 @@ export default function App() {
       return;
     }
     setBookingEvent(event);
+  }
+
+  function handleAssistantClick() {
+    if (!userEmail) {
+      setShowAuth(true);
+      return;
+    }
+    setShowAssistant(true);
   }
 
   function handleBooked(booking, event) {
@@ -204,6 +217,10 @@ export default function App() {
         </div>
       </main>
 
+      <button className="assistant-fab" onClick={handleAssistantClick}>
+        Ask the assistant
+      </button>
+
       {showAuth && (
         <AuthModal onClose={() => setShowAuth(false)} onSuccess={handleAuthSuccess} />
       )}
@@ -223,6 +240,8 @@ export default function App() {
           onChanged={refreshEvents}
         />
       )}
+
+      {showAssistant && <Assistant onClose={() => setShowAssistant(false)} />}
     </div>
   );
 }
