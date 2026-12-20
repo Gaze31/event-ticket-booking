@@ -1,107 +1,113 @@
-# Event Ticket Booking API
+# Event Ticket Booking
 
-A backend for booking event tickets, with a small AI assistant that answers questions about the booking rules. Built with Python and FastAPI, with automated tests and a script that measures how good the assistant's answers are.
+A full-stack ticket booking app: a FastAPI backend, a React frontend, and an assistant that answers booking-rule questions from a policy document.
 
-I built this to practise backend work properly: login and roles, rules that protect the data, tests, and a retrieval-based (RAG) assistant that says "I don't know" instead of making things up.
+**Live demo**
 
-## Live demo
+- App: https://frontend-vjiq.vercel.app
+- API docs: https://event-ticket-booking-api-7gwq.onrender.com/docs
+- Health check: https://event-ticket-booking-api-7gwq.onrender.com/health
 
-- **API (live):** https://event-ticket-booking-api-7gwq.onrender.com
-- **Interactive docs:** https://event-ticket-booking-api-7gwq.onrender.com/docs
-- **Health check:** https://event-ticket-booking-api-7gwq.onrender.com/health
-
-Try it: open the docs link, register a user with `POST /api/auth/register`, log in with `POST /api/auth/login`, press **Authorize** and paste the token.
-
-It runs on Render's free plan, so please know:
-
-- **Slow first request.** The service sleeps when idle. The first request after a break can take 50 seconds or more.
-- **Data resets.** The database is SQLite on a temporary disk. Users, events and bookings are wiped whenever the service restarts. The admin account is recreated automatically at startup from environment settings.
-- **Admin access is private.** Creating events needs an admin account, and its login is not published here.
+The demo runs on free plans, so please read the notes at the bottom: the first load can take up to a minute, and data resets when the server sleeps.
 
 ## What it does
 
-- Register and log in (JWT tokens, passwords hashed with bcrypt)
-- Admins create events; anyone can list events and filter by category
-- Logged-in users book 1 to 10 tickets, see only their own bookings, and cancel them
-- Seats are updated with one atomic database update, so two people can't take the last seat at the same time
-- An assistant answers questions about the booking policies, shows its sources, and refuses questions the policies do not cover
+- Register and log in (JWT, bcrypt-hashed passwords)
+- Browse events, filter by category, see live seat counts
+- Book 1 to 10 tickets; a booking is confirmed only if enough seats are left
+- Cancel a whole booking, or only some of its tickets; the cancelled seats go back on sale straight away
+- Admins create and manage events; normal users cannot
+- An assistant that answers questions about booking and cancellation rules, using only the policy document, and says "I don't know" when the document has no answer
 
-## Tech stack
+## How it is built
 
-Python, FastAPI, SQLAlchemy 2, SQLite, pytest, PyJWT, bcrypt, fastembed (BAAI/bge-small-en-v1.5 embeddings), numpy, Groq API (openai/gpt-oss-20b), deployed on Render
+**Backend** (`backend/`): Python, FastAPI, SQLAlchemy 2.x, SQLite, Pydantic v2, PyJWT, bcrypt
+
+- Seat counts are changed with atomic database updates, so two people cannot book the same last seats
+- Cancelling checks the booking's current state in the same update, so a double cancel cannot return seats twice
+- Order of checks on cancel: ownership (404), already cancelled (409), more than booked (400)
+- The app refuses to start in production with the default secret key
+- Admin user and demo events are created on startup from environment settings
+
+**Assistant** (`backend/app/rag/`): the policy file is split into chunks, embedded with `BAAI/bge-small-en-v1.5` (fastembed), and searched with cosine similarity. The best chunks go to an LLM (Groq) with an instruction to use only those sources. If nothing scores high enough, or the model cannot answer from them, the reply is a fixed "I don't know".
+
+**Frontend** (`frontend/`): React and Vite, plain CSS, `fetch`. The token is stored in `localStorage`, and an expired token logs the user out and opens the login window.
+
+**Tests:** 61 automated tests with pytest, covering auth, events, bookings, cancellation, the assistant, CORS and startup seeding. Each test uses its own temporary database.
+
+## API
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/health` | Health check |
+| POST | `/api/auth/register` | Create an account |
+| POST | `/api/auth/login` | Returns a JWT |
+| GET | `/api/events` | Optional `?category=` filter |
+| POST | `/api/events` | Admin only |
+| POST | `/api/bookings` | Body: `event_id`, `quantity` (1 to 10) |
+| GET | `/api/bookings` | The current user's bookings |
+| POST | `/api/bookings/{id}/cancel` | Optional body `{"quantity": n}` cancels only n tickets; no body cancels all |
+| POST | `/api/assistant/ask` | Body: `question`; returns `answer` and `sources` |
+
+Full interactive docs are at `/docs`.
 
 ## Run it locally
 
+Backend:
+
 ```
-git clone https://github.com/Gaze31/event-ticket-booking.git
-cd event-ticket-booking/backend
+cd backend
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-Create a file called `.env` in the `backend` folder (it is ignored by git):
-
-```
-SECRET_KEY=put-a-long-random-string-here
-GROQ_API_KEY=your-groq-key
-GROQ_MODEL=openai/gpt-oss-20b
-```
-
-You can make a random secret with `python -c "import secrets; print(secrets.token_hex(32))"`. The Groq key is free to create at console.groq.com. Without it, everything works except the assistant, which returns a 503.
-
-Create an admin user, then start the server:
-
-```
-ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=choose-a-password python seed_admin.py
 uvicorn app.main:app --reload
 ```
 
-Instead of the script, you can set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`. The server then creates (or promotes) that admin every time it starts.
+Frontend (in a second terminal):
 
-Open http://127.0.0.1:8000/docs to try every endpoint. Log in at `/api/auth/login`, copy the token, press Authorize and paste it.
+```
+cd frontend
+npm install
+npm run dev
+```
 
-The first assistant question is slow because the embedding model (about 70 MB) is downloaded and loaded once.
+The frontend opens at http://localhost:5173 and talks to http://127.0.0.1:8000 by default.
 
-## Deployment
-
-The live version runs as a Render web service on the free plan, with the `backend` folder as the root directory.
-
-- Build command: `pip install -r requirements.txt`
-- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- Health check path: `/health`
-- Environment settings: `APP_ENV=production`, `SECRET_KEY`, `GROQ_API_KEY`, `GROQ_MODEL`, `PYTHON_VERSION`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`
-
-With `APP_ENV=production` the app refuses to start if `SECRET_KEY` is still the built-in default. Secrets are set in the Render dashboard and are never committed to the repository.
-
-## API overview
-
-| Method | Path | Who | What |
-|---|---|---|---|
-| GET | /health | anyone | is the server running |
-| POST | /api/auth/register | anyone | create an account |
-| POST | /api/auth/login | anyone | get a token |
-| GET | /api/users/me | logged in | who am I |
-| POST | /api/events | admin | create an event |
-| GET | /api/events | anyone | list events, optional `?category=` |
-| GET | /api/events/{id} | anyone | one event |
-| POST | /api/bookings | logged in | book 1 to 10 tickets |
-| GET | /api/bookings | logged in | my bookings |
-| POST | /api/bookings/{id}/cancel | logged in | cancel, seats go back |
-| POST | /api/assistant/ask | logged in | ask about the policies |
-
-## Tests
+Run the tests:
 
 ```
 cd backend
 pytest -q
 ```
 
-There are 52 tests. The tests never call the real LLM; they use a fake one, so they are fast and free.
+## Settings
 
-## How the assistant works
+Set these as environment variables (never commit real values):
 
-1. The policy document (`backend/data/policies.md`) is split into chunks, and each chunk keeps its section heading.
-2. Each chunk and each question is turned into an embedding. The closest chunks are found with cosine similarity.
-3. Chunks below a score cut-off are dropped. If nothing is left, the assistant answers "I don't know" without calling the model at all.
-4. Otherwise the model gets the chunks and is told
+| Name | Used for |
+|---|---|
+| `APP_ENV` | Set to `production` to turn on the secret-key safety check |
+| `SECRET_KEY` | Signs login tokens |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Creates (or promotes) an admin at startup |
+| `GROQ_API_KEY`, `GROQ_MODEL` | The assistant's language model |
+| `CORS_ORIGINS` | Comma-separated list of frontend addresses allowed to call the API |
+| `SEED_DEMO_EVENTS` | Set to `true` to create demo events when the database is empty |
+| `VITE_API_URL` | Frontend only: the API address |
+
+## Deployment
+
+- Backend on Render (free web service), root directory `backend`, start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- Frontend on Vercel (free plan), root directory `frontend`
+
+## Notes about the free demo
+
+- The server sleeps when idle, so the first request can take up to a minute. The page shows a message while it wakes up.
+- The free plan has no persistent disk, so accounts and bookings are wiped whenever the server restarts. The demo events are recreated automatically.
+- The assistant loads a small embedding model on first use, so its first answer can be slow.
+- The admin login is not public.
+
+## What I would do next
+
+- Move from SQLite to a hosted PostgreSQL database so data survives restarts
+- Return only the sources the assistant actually cited
+- Add payments and email confirmations
