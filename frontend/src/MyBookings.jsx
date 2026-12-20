@@ -49,8 +49,8 @@ export default function MyBookings({ events, onClose, onChanged }) {
   }
 
   return (
-    <div className="modal modal-wide" onClick={(e) => e.stopPropagation()}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal modal-wide" onClick={(e) => e.stopPropagation()}>
         <h2>My bookings</h2>
 
         {loading && <p className="muted">Loading...</p>}
