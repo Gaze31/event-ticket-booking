@@ -76,9 +76,13 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
 @app.post("/api/auth/login")
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(User.email == payload.email))
-    password_ok = user is not None and bcrypt.checkpw(
-        payload.password.encode(), user.password_hash.encode()
+    password = payload.password.encode()
+    password_ok = (
+        user is not None
+        and len(password) <= 72
+        and bcrypt.checkpw(password, user.password_hash.encode())
     )
+    
     if not password_ok:
         raise HTTPException(status_code=401, detail="Invalid email or password")
     return {"access_token": create_access_token(user), "token_type": "bearer"}

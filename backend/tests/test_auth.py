@@ -106,4 +106,15 @@ def test_register_rejects_a_password_that_is_too_long(client):
         json={"email": "long@example.com", "password": "a" * 80},
     )
 
-    assert response.status_code == 422    
+    assert response.status_code == 422
+
+
+def test_login_with_a_password_that_is_too_long_is_rejected(client):
+    register_user(client)
+
+    response = client.post(
+        "/api/auth/login",
+        json={"email": "asha@example.com", "password": "a" * 80},
+    )
+
+    assert response.status_code == 401
