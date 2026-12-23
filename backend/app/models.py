@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
+from decimal import Decimal
 
-from sqlalchemy import DateTime, Float,ForeignKey, Integer,String
+from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -22,7 +23,7 @@ class Event(Base):
     venue: Mapped[str] = mapped_column(String(200))
     category: Mapped[str] = mapped_column(String(50), index=True)
     starts_at: Mapped[datetime] = mapped_column(DateTime)  # stored in UTC
-    ticket_price: Mapped[float] = mapped_column(Float)
+    ticket_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     seats_available: Mapped[int] = mapped_column(Integer)
 
 class Booking(Base):
@@ -32,7 +33,7 @@ class Booking(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     event_id: Mapped[int] = mapped_column(ForeignKey("events.id"), index=True)
     quantity: Mapped[int] = mapped_column(Integer)
-    total_price: Mapped[float] = mapped_column(Float)
+    total_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     status: Mapped[str] = mapped_column(String(20), default="confirmed")
     created_at: Mapped[datetime] = mapped_column(
         DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None)

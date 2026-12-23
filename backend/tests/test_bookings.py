@@ -225,3 +225,28 @@ def test_cancelling_in_two_steps_ends_cancelled_and_all_seats_return(
     assert last.json()["status"] == "cancelled"
     updated = client.get(f"/api/events/{event['id']}").json()
     assert updated["seats_available"] == 100
+
+
+
+def test_total_price_is_exact(client, admin_headers, user_headers):
+    event = client.post(
+        "/api/events",
+        json={
+            "code": "EXACT-1",
+            "name": "Show",
+            "venue": "Hall",
+            "category": "music",
+            "starts_at": "2030-01-01T10:00:00Z",
+            "ticket_price": 0.1,
+            "seats_available": 10,
+        },
+        headers=admin_headers,
+    ).json()
+
+    booking = client.post(
+        "/api/bookings",
+        json={"event_id": event["id"], "quantity": 3},
+        headers=user_headers,
+    ).json()
+
+    assert booking["total_price"] == 0.3    
