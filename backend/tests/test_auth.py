@@ -99,3 +99,11 @@ def test_me_returns_the_logged_in_user(client):
 
     assert response.status_code == 200
     assert response.json()["email"] == "asha@example.com"
+
+def test_register_rejects_a_password_that_is_too_long(client):
+    response = client.post(
+        "/api/auth/register",
+        json={"email": "long@example.com", "password": "a" * 80},
+    )
+
+    assert response.status_code == 422    

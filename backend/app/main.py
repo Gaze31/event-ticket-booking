@@ -3,7 +3,7 @@ import os
 
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import Depends, FastAPI, HTTPException
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -43,6 +43,13 @@ ensure_demo_events_from_env()
 class RegisterRequest(BaseModel):
     email: EmailStr
     password: str
+
+    @field_validator("password")
+    @classmethod
+    def password_must_fit_bcrypt(cls, value: str) -> str:
+        if len(value.encode()) > 72:
+            raise ValueError("Password is too long. Please use 72 characters or fewer.")
+        return value
 
 
 class LoginRequest(BaseModel):
