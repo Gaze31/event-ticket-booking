@@ -23,3 +23,10 @@ def test_long_paragraph_is_split_under_the_limit():
 
 def test_empty_text_gives_no_chunks():
     assert split_into_chunks("") == []
+
+
+
+def test_text_without_a_heading_does_not_crash():
+    chunks = split_into_chunks("Tickets can be cancelled.")
+
+    assert chunks == ["Tickets can be cancelled."]    

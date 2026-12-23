@@ -1,6 +1,6 @@
 def split_into_chunks(text: str, max_chars: int = 600) -> list[str]:
     chunks = []
-    headind = ""
+    heading = ""
 
     for block in text.split("\n\n"):
         block = block.strip()
