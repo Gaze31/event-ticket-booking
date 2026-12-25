@@ -8,7 +8,7 @@ A full-stack ticket booking app: a FastAPI backend, a React frontend, and an ass
 - API docs: https://event-ticket-booking-api-7gwq.onrender.com/docs
 - Health check: https://event-ticket-booking-api-7gwq.onrender.com/health
 
-The demo runs on free plans, so please read the notes at the bottom: the first load can take up to a minute, and data resets when the server sleeps.
+The demo runs on free plans, so please read the notes at the bottom: the first load can take up to a minute.
 
 ## What it does
 
@@ -21,7 +21,7 @@ The demo runs on free plans, so please read the notes at the bottom: the first l
 
 ## How it is built
 
-**Backend** (`backend/`): Python, FastAPI, SQLAlchemy 2.x, SQLite, Pydantic v2, PyJWT, bcrypt
+**Backend** (`backend/`): Python, FastAPI, SQLAlchemy 2.x, PostgreSQL (SQLite for local work and tests), Pydantic v2, PyJWT, bcrypt
 
 - Seat counts are changed with atomic database updates, so two people cannot book the same last seats
 - Cancelling checks the booking's current state in the same update, so a double cancel cannot return seats twice
@@ -33,7 +33,7 @@ The demo runs on free plans, so please read the notes at the bottom: the first l
 
 **Frontend** (`frontend/`): React and Vite, plain CSS, `fetch`. The token is stored in `localStorage`, and an expired token logs the user out and opens the login window.
 
-**Tests:** 61 automated tests with pytest, covering auth, events, bookings, cancellation, the assistant, CORS and startup seeding. Each test uses its own temporary database.
+**Tests:** 65 automated tests with pytest, covering auth, events, bookings, cancellation, the assistant, CORS and startup seeding. Each test uses its own temporary database.
 
 ## API
 
@@ -87,6 +87,7 @@ Set these as environment variables (never commit real values):
 | Name | Used for |
 |---|---|
 | `APP_ENV` | Set to `production` to turn on the secret-key safety check |
+| `DATABASE_URL` | PostgreSQL address. Without it, the app uses a local SQLite file |
 | `SECRET_KEY` | Signs login tokens |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Creates (or promotes) an admin at startup |
 | `GROQ_API_KEY`, `GROQ_MODEL` | The assistant's language model |
@@ -98,16 +99,16 @@ Set these as environment variables (never commit real values):
 
 - Backend on Render (free web service), root directory `backend`, start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 - Frontend on Vercel (free plan), root directory `frontend`
+- Database on Neon (free PostgreSQL)
 
 ## Notes about the free demo
 
 - The server sleeps when idle, so the first request can take up to a minute. The page shows a message while it wakes up.
-- The free plan has no persistent disk, so accounts and bookings are wiped whenever the server restarts. The demo events are recreated automatically.
+- Accounts and bookings are stored in a hosted PostgreSQL database (Neon), so they are kept when the server restarts.
 - The assistant loads a small embedding model on first use, so its first answer can be slow.
 - The admin login is not public.
 
 ## What I would do next
 
-- Move from SQLite to a hosted PostgreSQL database so data survives restarts
 - Return only the sources the assistant actually cited
 - Add payments and email confirmations
