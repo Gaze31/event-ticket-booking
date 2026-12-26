@@ -567,3 +567,30 @@
 .cancel-controls .ghost {
   min-width: 104px;
 }
+/* ---------- Contact support form ---------- */
+
+.support-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.support-form label {
+  color: #a3a8c3;
+  font-size: 14px;
+}
+
+.support-form select,
+.support-form textarea {
+  background: #0d1020;
+  color: white;
+  border: 1px solid #2a3050;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 15px;
+}
+
+.support-form textarea {
+  resize: vertical;
+}
