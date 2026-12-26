@@ -46,3 +46,32 @@ def test_cannot_use_someone_elses_booking(client, admin_headers, user_headers):
 
     assert owner.status_code == 201
     assert other.status_code == 404
+
+
+def test_inbox_needs_the_right_key(client, monkeypatch):
+    monkeypatch.setenv("SUPPORT_API_KEY", "right-key")
+
+    missing = client.get("/api/support/inbox")
+    wrong = client.get("/api/support/inbox", headers={"X-Support-Key": "wrong"})
+
+    assert missing.status_code == 401
+    assert wrong.status_code == 401
+
+
+def test_inbox_is_closed_when_no_key_is_set(client, monkeypatch):
+    monkeypatch.delenv("SUPPORT_API_KEY", raising=False)
+
+    response = client.get("/api/support/inbox", headers={"X-Support-Key": "any"})
+
+    assert response.status_code == 401
+
+
+def test_inbox_shows_new_messages(client, user_headers, monkeypatch):
+    monkeypatch.setenv("SUPPORT_API_KEY", "right-key")
+    client.post("/api/support", json={"message": "First"}, headers=user_headers)
+    client.post("/api/support", json={"message": "Second"}, headers=user_headers)
+
+    response = client.get("/api/support/inbox", headers={"X-Support-Key": "right-key"})
+
+    assert response.status_code == 200
+    assert [item["message"] for item in response.json()] == ["First", "Second"]
