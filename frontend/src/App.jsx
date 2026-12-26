@@ -4,6 +4,7 @@ import AuthModal from "./AuthModal";
 import BookModal from "./BookModal";
 import MyBookings from "./MyBookings";
 import Assistant from "./Assistant";
+import Support from "./Support";
 import "./App.css";
 
 function dateParts(isoString) {
@@ -36,6 +37,7 @@ export default function App() {
   const [showAuth, setShowAuth] = useState(false);
   const [showBookings, setShowBookings] = useState(false);
   const [showAssistant, setShowAssistant] = useState(false);
+  const [showSupport, setShowSupport] = useState(false);
   const [bookingEvent, setBookingEvent] = useState(null);
   const [notice, setNotice] = useState("");
   const [userEmail, setUserEmail] = useState(() =>
@@ -63,6 +65,7 @@ export default function App() {
       setBookingEvent(null);
       setShowBookings(false);
       setShowAssistant(false);
+      setShowSupport(false);
       setShowAuth(true);
     }
     window.addEventListener("auth-expired", onExpired);
@@ -87,6 +90,7 @@ export default function App() {
     setUserEmail("");
     setShowBookings(false);
     setShowAssistant(false);
+      setShowSupport(false);
   }
 
   function handleBookClick(event) {
@@ -103,6 +107,12 @@ export default function App() {
       return;
     }
     setShowAssistant(true);
+  }
+
+  function handleSupportSent() {
+    setShowSupport(false);
+    setNotice("Message sent. We will reply soon.");
+    setTimeout(() => setNotice(""), 4000);
   }
 
   function handleBooked(booking, event) {
@@ -135,6 +145,9 @@ export default function App() {
               <>
                 <button className="ghost" onClick={() => setShowBookings(true)}>
                   My bookings
+                </button>
+                <button className="ghost" onClick={() => setShowSupport(true)}>
+                  Contact support
                 </button>
                 <span className="who">{userEmail}</span>
                 <button className="ghost" onClick={handleLogout}>
@@ -238,6 +251,14 @@ export default function App() {
           events={events}
           onClose={() => setShowBookings(false)}
           onChanged={refreshEvents}
+        />
+      )}
+
+      {showSupport && (
+        <Support
+          events={events}
+          onClose={() => setShowSupport(false)}
+          onSent={handleSupportSent}
         />
       )}
 
