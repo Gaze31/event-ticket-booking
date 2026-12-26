@@ -11,7 +11,7 @@ from app.auth import create_access_token, get_current_user
 from app.database import Base, engine, get_db
 from app.models import User
 from app.routers import bookings,events
-from app.routers import assistant, bookings, events
+from app.routers import assistant, bookings, events, support
 from app.seed import ensure_admin_from_env, ensure_demo_events_from_env
 
 
@@ -19,6 +19,7 @@ app = FastAPI()
 app.include_router(events.router)
 app.include_router(bookings.router)
 app.include_router(assistant.router)
+app.include_router(support.router)
 
 origins = os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",")
 
