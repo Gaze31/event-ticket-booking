@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
 
@@ -65,3 +66,15 @@ class SupportMessageRead(BaseModel):
     booking_id: int | None
     message: str
     status: str
+
+
+class DraftItem(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    id: int
+    category: Literal["booking", "cancellation", "refund", "other"]
+    draft_reply: str = Field(min_length=1, max_length=2000)
+
+
+class DraftBatch(BaseModel):
+    drafts: list[DraftItem] = Field(max_length=5)
