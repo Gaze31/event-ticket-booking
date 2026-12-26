@@ -1,8 +1,9 @@
 import os
+import secrets
 from datetime import datetime, timedelta, timezone
 
 import jwt
-from fastapi import Depends, HTTPException
+from fastapi import Depends, Header,HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -46,3 +47,11 @@ def require_admin(current_user: User = Depends(get_current_user)) -> User:
     if current_user.role != "admin":
         raise HTTPException(status_code=403, detail="Admin access required")
     return current_user    
+
+
+def require_support_key(x_support_key: str | None = Header(default=None)) -> None:
+    expected = os.environ.get("SUPPORT_API_KEY")
+    if not expected or not x_support_key:
+        raise HTTPException(status_code=401, detail="Invalid or missing support key")
+    if not secrets.compare_digest(x_support_key.encode(), expected.encode()):
+        raise HTTPException(status_code=401, detail="Invalid or missing support key")
