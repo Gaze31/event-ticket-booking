@@ -50,3 +50,18 @@ class BookingRead(BaseModel):
 
 class BookingCancel(BaseModel):
     quantity: int | None = Field(default=None, ge=1)
+
+class SupportMessageCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    message: str = Field(min_length=1, max_length=2000)
+    booking_id: int | None = None
+
+
+class SupportMessageRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    booking_id: int | None
+    message: str
+    status: str
