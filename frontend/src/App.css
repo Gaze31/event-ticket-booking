@@ -186,7 +186,7 @@
 
 .toast {
   position: fixed;
-  top: 18px;
+  top: 84px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 20;
