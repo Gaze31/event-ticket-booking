@@ -75,3 +75,38 @@ def test_inbox_shows_new_messages(client, user_headers, monkeypatch):
 
     assert response.status_code == 200
     assert [item["message"] for item in response.json()] == ["First", "Second"]
+
+def send_draft(client, category="cancellation"):
+    draft = {"id": 1, "category": category, "draft_reply": "Open My bookings."}
+    return client.post(
+        "/api/support/drafts",
+        json={"drafts": [draft]},
+        headers={"X-Support-Key": "right-key"},
+    )
+
+
+def test_draft_is_saved_only_once(client, user_headers, monkeypatch):
+    monkeypatch.setenv("SUPPORT_API_KEY", "right-key")
+    client.post("/api/support", json={"message": "Cancel?"}, headers=user_headers)
+
+    first = send_draft(client)
+    second = send_draft(client)
+    inbox = client.get("/api/support/inbox", headers={"X-Support-Key": "right-key"})
+
+    assert first.json() == {"saved": 1}
+    assert second.json() == {"saved": 0}
+    assert inbox.json() == []
+
+
+def test_made_up_category_is_refused(client, monkeypatch):
+    monkeypatch.setenv("SUPPORT_API_KEY", "right-key")
+
+    response = send_draft(client, category="angry")
+
+    assert response.status_code == 422
+
+
+def test_drafts_need_the_key(client):
+    response = client.post("/api/support/drafts", json={"drafts": []})
+
+    assert response.status_code == 401
