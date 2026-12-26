@@ -1,10 +1,12 @@
 from sqlalchemy import select
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from app.schemas import DraftBatch, SupportMessageCreate, SupportMessageRead
 
 from app.auth import get_current_user, require_support_key
 from app.database import get_db
 from app.models import Booking, SupportMessage, User
+from app.schemas import SupportMessageCreate, SupportMessageRead
 from app.schemas import SupportMessageCreate, SupportMessageRead
 
 router = APIRouter(prefix="/api/support", tags=["support"])
@@ -44,3 +46,17 @@ def list_new_messages(db: Session = Depends(get_db)):
         .limit(5)
     )
     return db.scalars(query).all()
+
+@router.post("/drafts", dependencies=[Depends(require_support_key)])
+def save_drafts(payload: DraftBatch, db: Session = Depends(get_db)):
+    saved = 0
+    for item in payload.drafts:
+        support_message = db.get(SupportMessage, item.id)
+        if support_message is None or support_message.status != "new":
+            continue
+        support_message.category = item.category
+        support_message.draft_reply = item.draft_reply
+        support_message.status = "drafted"
+        saved += 1
+    db.commit()
+    return {"saved": saved}
