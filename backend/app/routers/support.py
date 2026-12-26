@@ -1,7 +1,8 @@
+from sqlalchemy import select
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.auth import get_current_user
+from app.auth import get_current_user, require_support_key
 from app.database import get_db
 from app.models import Booking, SupportMessage, User
 from app.schemas import SupportMessageCreate, SupportMessageRead
@@ -29,3 +30,17 @@ def create_support_message(
     db.commit()
     db.refresh(support_message)
     return support_message
+
+@router.get(
+    "/inbox",
+    response_model=list[SupportMessageRead],
+    dependencies=[Depends(require_support_key)],
+)
+def list_new_messages(db: Session = Depends(get_db)):
+    query = (
+        select(SupportMessage)
+        .where(SupportMessage.status == "new")
+        .order_by(SupportMessage.id)
+        .limit(5)
+    )
+    return db.scalars(query).all()
