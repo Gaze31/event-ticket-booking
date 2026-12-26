@@ -83,3 +83,9 @@ export function askAssistant(question) {
     body: JSON.stringify({ question }),
   });
 }
+export function sendSupportMessage(message, bookingId) {
+  return request("/api/support", {
+    method: "POST",
+    body: JSON.stringify({ message, booking_id: bookingId }),
+  });
+}
