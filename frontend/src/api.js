@@ -89,3 +89,17 @@ export function sendSupportMessage(message, bookingId) {
     body: JSON.stringify({ message, booking_id: bookingId }),
   });
 }
+export function getMe() {
+  return request("/api/users/me");
+}
+
+export function listDrafts() {
+  return request("/api/support/drafts");
+}
+
+export function approveReply(messageId, reply) {
+  return request(`/api/support/${messageId}/approve`, {
+    method: "POST",
+    body: JSON.stringify({ reply }),
+  });
+}
