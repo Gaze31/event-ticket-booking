@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { clearToken, getToken, listEvents } from "./api";
+import { clearToken, getMe, getToken, listEvents } from "./api";
 import AuthModal from "./AuthModal";
 import BookModal from "./BookModal";
 import MyBookings from "./MyBookings";
 import Assistant from "./Assistant";
 import Support from "./Support";
+import ReviewReplies from "./ReviewReplies";
 import "./App.css";
 
 function dateParts(isoString) {
@@ -38,6 +39,8 @@ export default function App() {
   const [showBookings, setShowBookings] = useState(false);
   const [showAssistant, setShowAssistant] = useState(false);
   const [showSupport, setShowSupport] = useState(false);
+  const [showReview, setShowReview] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [bookingEvent, setBookingEvent] = useState(null);
   const [notice, setNotice] = useState("");
   const [userEmail, setUserEmail] = useState(() =>
@@ -66,11 +69,20 @@ export default function App() {
       setShowBookings(false);
       setShowAssistant(false);
       setShowSupport(false);
+      setShowReview(false);
+      setIsAdmin(false);
       setShowAuth(true);
     }
     window.addEventListener("auth-expired", onExpired);
     return () => window.removeEventListener("auth-expired", onExpired);
   }, []);
+
+  useEffect(() => {
+    if (!userEmail) return;
+    getMe()
+      .then((me) => setIsAdmin(me.role === "admin"))
+      .catch(() => setIsAdmin(false));
+  }, [userEmail]);
 
   function refreshEvents() {
     listEvents()
@@ -88,6 +100,8 @@ export default function App() {
     clearToken();
     localStorage.removeItem("email");
     setUserEmail("");
+    setIsAdmin(false);
+    setShowReview(false);
     setShowBookings(false);
     setShowAssistant(false);
       setShowSupport(false);
@@ -149,6 +163,11 @@ export default function App() {
                 <button className="ghost" onClick={() => setShowSupport(true)}>
                   Contact support
                 </button>
+                {isAdmin && (
+                  <button className="ghost" onClick={() => setShowReview(true)}>
+                    Review replies
+                  </button>
+                )}
                 <span className="who">{userEmail}</span>
                 <button className="ghost" onClick={handleLogout}>
                   Log out
@@ -253,6 +272,8 @@ export default function App() {
           onChanged={refreshEvents}
         />
       )}
+
+      {showReview && <ReviewReplies onClose={() => setShowReview(false)} />}
 
       {showSupport && (
         <Support
