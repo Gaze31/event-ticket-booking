@@ -594,3 +594,42 @@
 .support-form textarea {
   resize: vertical;
 }
+
+/* ---------- Review replies ---------- */
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.review-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid #262b45;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.review-item p {
+  margin: 0;
+}
+
+.review-item label {
+  color: #a3a8c3;
+  font-size: 14px;
+}
+
+.review-item textarea {
+  background: #0d1020;
+  color: white;
+  border: 1px solid #2a3050;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 15px;
+  resize: vertical;
+}
