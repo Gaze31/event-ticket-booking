@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.schemas import DraftBatch, SupportMessageCreate, SupportMessageRead
 
-from app.auth import get_current_user, require_support_key
+from app.auth import get_current_user, require_admin, require_support_key
 from app.database import get_db
 from app.models import Booking, SupportMessage, User
 
@@ -59,3 +59,44 @@ def save_drafts(payload: DraftBatch, db: Session = Depends(get_db)):
         saved += 1
     db.commit()
     return {"saved": saved}
+
+from app.schemas import (
+    DraftBatch,
+    DraftRead,
+    ReplyApprove,
+    SupportMessageCreate,
+    SupportMessageRead,
+)
+
+@router.get(
+    "/drafts",
+    response_model=list[DraftRead],
+    dependencies=[Depends(require_admin)],
+)
+def list_drafts(db: Session = Depends(get_db)):
+    query = (
+        select(SupportMessage)
+        .where(SupportMessage.status == "drafted")
+        .order_by(SupportMessage.id)
+    )
+    return db.scalars(query).all()
+
+
+@router.post(
+    "/{message_id}/approve",
+    response_model=SupportMessageRead,
+    dependencies=[Depends(require_admin)],
+)
+def approve_reply(
+    message_id: int, payload: ReplyApprove, db: Session = Depends(get_db)
+):
+    support_message = db.get(SupportMessage, message_id)
+    if support_message is None:
+        raise HTTPException(status_code=404, detail="Message not found")
+    if support_message.status != "drafted":
+        raise HTTPException(status_code=409, detail="This message is not waiting")
+    support_message.draft_reply = payload.reply
+    support_message.status = "answered"
+    db.commit()
+    db.refresh(support_message)
+    return support_message
