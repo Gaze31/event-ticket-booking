@@ -110,3 +110,45 @@ def test_drafts_need_the_key(client):
     response = client.post("/api/support/drafts", json={"drafts": []})
 
     assert response.status_code == 401
+
+
+def test_admin_can_fix_and_approve_a_draft(
+    client, user_headers, admin_headers, monkeypatch
+):
+    monkeypatch.setenv("SUPPORT_API_KEY", "right-key")
+    client.post("/api/support", json={"message": "Cancel?"}, headers=user_headers)
+    send_draft(client)
+
+    drafts = client.get("/api/support/drafts", headers=admin_headers).json()
+    url = f"/api/support/{drafts[0]['id']}/approve"
+    first = client.post(url, json={"reply": "Hi! Open My bookings."}, headers=admin_headers)
+    second = client.post(url, json={"reply": "Again"}, headers=admin_headers)
+
+    assert drafts[0]["draft_reply"] == "Open My bookings."
+    assert first.json()["status"] == "answered"
+    assert second.status_code == 409
+    assert client.get("/api/support/drafts", headers=admin_headers).json() == []
+
+
+def test_customer_cannot_see_or_approve_drafts(client, user_headers, monkeypatch):
+    monkeypatch.setenv("SUPPORT_API_KEY", "right-key")
+    client.post("/api/support", json={"message": "Cancel?"}, headers=user_headers)
+    send_draft(client)
+
+    seen = client.get("/api/support/drafts", headers=user_headers)
+    approved = client.post(
+        "/api/support/1/approve", json={"reply": "Free tickets!"}, headers=user_headers
+    )
+
+    assert seen.status_code == 403
+    assert approved.status_code == 403
+
+
+def test_cannot_approve_before_the_ai_has_answered(client, user_headers, admin_headers):
+    client.post("/api/support", json={"message": "Cancel?"}, headers=user_headers)
+
+    response = client.post(
+        "/api/support/1/approve", json={"reply": "Hi"}, headers=admin_headers
+    )
+
+    assert response.status_code == 409
