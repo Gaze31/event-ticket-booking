@@ -633,3 +633,22 @@
   font-size: 15px;
   resize: vertical;
 }
+
+.modal {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal > * {
+  flex-shrink: 0;
+}
+
+.my-messages {
+  max-height: none;
+}
+
+.support-reply {
+  border-left: 3px solid #e5c07b;
+  padding-left: 12px;
+  white-space: pre-wrap;
+}

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { myBookings, sendSupportMessage } from "./api";
+import { myBookings, myMessages, sendSupportMessage } from "./api";
 
 export default function Support({ events, onClose, onSent }) {
   const [bookings, setBookings] = useState([]);
+  const [messages, setMessages] = useState([]);
   const [bookingId, setBookingId] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -11,6 +12,9 @@ export default function Support({ events, onClose, onSent }) {
   useEffect(() => {
     myBookings()
       .then((data) => setBookings(data))
+      .catch((err) => setError(err.message));
+    myMessages()
+      .then((data) => setMessages(data))
       .catch((err) => setError(err.message));
   }, []);
 
@@ -68,6 +72,26 @@ export default function Support({ events, onClose, onSent }) {
             {busy ? "Sending..." : "Send message"}
           </button>
         </form>
+
+        {messages.length > 0 && (
+          <>
+            <h3>Your messages</h3>
+            <div className="review-list my-messages">
+              {messages.map((item) => (
+                <div className="review-item" key={item.id}>
+                  <p>{item.message}</p>
+                  {item.reply ? (
+                    <p className="support-reply">
+                      <strong>Our reply:</strong> {item.reply}
+                    </p>
+                  ) : (
+                    <p className="muted">Waiting for a reply</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
 
         <button className="link cancel" onClick={onClose}>
           Close
