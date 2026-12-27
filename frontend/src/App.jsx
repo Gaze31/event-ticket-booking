@@ -13,7 +13,7 @@ const NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "E
 function headline(count) {
   if (count === 0) return "One counter for every show.";
   const number = NUMBERS[count] || count;
-  return `${number} ${count === 1 ? "show" : "shows"}, one counter. Pick your ticket.`;
+  return `${number} ${count === 1 ? "show" : "shows"}, one counter.\nPick your ticket.`;
 }
 
 function dateText(isoString) {
