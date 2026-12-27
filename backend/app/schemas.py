@@ -78,3 +78,18 @@ class DraftItem(BaseModel):
 
 class DraftBatch(BaseModel):
     drafts: list[DraftItem] = Field(max_length=5)
+
+class DraftRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    booking_id: int | None
+    message: str
+    category: str | None
+    draft_reply: str | None
+
+
+class ReplyApprove(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    reply: str = Field(min_length=1, max_length=2000)
