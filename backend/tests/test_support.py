@@ -152,3 +152,35 @@ def test_cannot_approve_before_the_ai_has_answered(client, user_headers, admin_h
     )
 
     assert response.status_code == 409
+
+
+
+def test_customer_sees_the_reply_only_after_approval(
+    client, user_headers, admin_headers, monkeypatch
+):
+    monkeypatch.setenv("SUPPORT_API_KEY", "right-key")
+    client.post("/api/support", json={"message": "Cancel?"}, headers=user_headers)
+    send_draft(client)
+
+    before = client.get("/api/support", headers=user_headers).json()
+    client.post(
+        "/api/support/1/approve", json={"reply": "Hi! It is easy."}, headers=admin_headers
+    )
+    after = client.get("/api/support", headers=user_headers).json()
+
+    assert before[0]["status"] == "waiting"
+    assert before[0]["reply"] is None
+    assert after[0]["status"] == "answered"
+    assert after[0]["reply"] == "Hi! It is easy."
+
+
+def test_customer_sees_only_their_own_messages(client, user_headers, admin_headers):
+    client.post("/api/support", json={"message": "Mine"}, headers=user_headers)
+
+    response = client.get("/api/support", headers=admin_headers)
+
+    assert response.json() == []
+
+
+def test_my_messages_need_login(client):
+    assert client.get("/api/support").status_code == 401    
