@@ -6,8 +6,7 @@ from app.schemas import DraftBatch, SupportMessageCreate, SupportMessageRead
 from app.auth import get_current_user, require_support_key
 from app.database import get_db
 from app.models import Booking, SupportMessage, User
-from app.schemas import SupportMessageCreate, SupportMessageRead
-from app.schemas import SupportMessageCreate, SupportMessageRead
+
 
 router = APIRouter(prefix="/api/support", tags=["support"])
 
