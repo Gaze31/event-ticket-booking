@@ -4,13 +4,28 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: #f2f3f8;
-  background-color: #0b0d17;
-    background-image: linear-gradient(rgba(11, 13, 23, 0.84), rgba(11, 13, 23, 0.96)),
-    url("./assets/hero.jpg");
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-  background-repeat: no-repeat;
+  min-height: 100vh;
+  background: #2c3a33 url("./assets/hero.jpg") center / cover fixed no-repeat;
+  color: #ffffff;
+  font-family: "Barlow", sans-serif;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+/* a green layer over the photo, so the text stays easy to read */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(44, 60, 52, 0.83);
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid #f3d667;
+  outline-offset: 2px;
 }
