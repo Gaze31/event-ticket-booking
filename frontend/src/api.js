@@ -103,3 +103,8 @@ export function approveReply(messageId, reply) {
     body: JSON.stringify({ reply }),
   });
 }
+
+
+export function myMessages() {
+  return request("/api/support");
+}
