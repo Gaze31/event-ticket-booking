@@ -1,9 +1,12 @@
 /* ---------- Page ---------- */
 
 .page {
-  max-width: 1120px;
+  display: flex;
+  flex-direction: column;
+  max-width: 1240px;
+  min-height: 100vh;
   margin: 0 auto;
-  padding: 0 32px 16px;
+  padding: 0 32px 18px;
 }
 
 .nav {
@@ -61,15 +64,16 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 4px 40px;
-  padding: 14px 0 20px;
+  padding: 18px 0 26px;
 }
 
 .intro h1 {
   margin: 0;
   font-family: "Barlow Condensed", sans-serif;
-  font-size: clamp(36px, 4vw, 46px);
+  font-size: clamp(40px, min(6vw, 9vh), 84px);
   font-weight: 600;
-  line-height: 1.05;
+  line-height: 1;
+  letter-spacing: -0.5px;
   white-space: pre-line;
 }
 
@@ -85,7 +89,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0 32px;
-  padding-top: 10px;
+  margin-top: auto;
+  padding-top: 16px;
 }
 
 /* ---------- Messages ---------- */
@@ -126,6 +131,7 @@
 
 .ticket {
   display: flex;
+  min-height: clamp(170px, 27vh, 280px);
   color: #1c1c1c;
 }
 
@@ -167,7 +173,7 @@
   flex: 1;
   margin: 0;
   font-family: "Barlow Condensed", sans-serif;
-  font-size: 38px;
+  font-size: 42px;
   font-weight: 700;
   line-height: 1;
   text-transform: uppercase;
