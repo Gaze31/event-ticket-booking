@@ -46,6 +46,14 @@ def list_new_messages(db: Session = Depends(get_db)):
     )
     return db.scalars(query).all()
 
+from app.schemas import (
+    DraftBatch,
+    DraftRead,
+    ReplyApprove,
+    SupportMessageCreate,
+    SupportMessageRead,
+)
+
 @router.post("/drafts", dependencies=[Depends(require_support_key)])
 def save_drafts(payload: DraftBatch, db: Session = Depends(get_db)):
     saved = 0
@@ -59,14 +67,6 @@ def save_drafts(payload: DraftBatch, db: Session = Depends(get_db)):
         saved += 1
     db.commit()
     return {"saved": saved}
-
-from app.schemas import (
-    DraftBatch,
-    DraftRead,
-    ReplyApprove,
-    SupportMessageCreate,
-    SupportMessageRead,
-)
 
 @router.get(
     "/drafts",
