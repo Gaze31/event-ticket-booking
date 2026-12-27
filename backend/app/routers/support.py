@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from app.schemas import DraftBatch, SupportMessageCreate, SupportMessageRead
+from app.schemas import DraftBatch, SupportMessageCreate, SupportMessageRead, MyMessageRead
 
 from app.auth import get_current_user, require_admin, require_support_key
 from app.database import get_db
@@ -100,3 +100,28 @@ def approve_reply(
     db.commit()
     db.refresh(support_message)
     return support_message
+
+
+
+@router.get("", response_model=list[MyMessageRead])
+def list_my_messages(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    query = (
+        select(SupportMessage)
+        .where(SupportMessage.user_id == current_user.id)
+        .order_by(SupportMessage.id.desc())
+    )
+    messages = []
+    for item in db.scalars(query):
+        answered = item.status == "answered"
+        messages.append(
+            {
+                "id": item.id,
+                "message": item.message,
+                "status": "answered" if answered else "waiting",
+                "reply": item.draft_reply if answered else None,
+            }
+        )
+    return messages
