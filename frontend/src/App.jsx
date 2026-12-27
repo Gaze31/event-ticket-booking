@@ -8,25 +8,32 @@ import Support from "./Support";
 import ReviewReplies from "./ReviewReplies";
 import "./App.css";
 
-function dateParts(isoString) {
+const NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+
+function headline(count) {
+  if (count === 0) return "One counter for every show.";
+  const number = NUMBERS[count] || count;
+  return `${number} ${count === 1 ? "show" : "shows"}, one counter. Pick your ticket.`;
+}
+
+function dateText(isoString) {
   const date = new Date(isoString);
-  return {
-    month: date.toLocaleString("en-IN", { month: "short" }),
-    day: date.getDate(),
-    time: date.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }),
-  };
+  const weekday = date.toLocaleString("en-IN", { weekday: "short" });
+  const month = date.toLocaleString("en-IN", { month: "short" });
+  return `${weekday} ${date.getDate()} ${month}`;
+}
+
+function timeText(isoString) {
+  return new Date(isoString).toLocaleTimeString("en-IN", {
+    hour: "numeric",
+    minute: "2-digit",
+  });
 }
 
 function seatsText(seats) {
   if (seats === 0) return "Sold out";
-  if (seats <= 10) return `Only ${seats} left`;
-  return `${seats} seats left`;
-}
-
-function seatsClass(seats) {
-  if (seats === 0) return "left out";
-  if (seats <= 10) return "left low";
-  return "left";
+  if (seats <= 10) return `Only ${seats}`;
+  return `${seats} seats`;
 }
 
 export default function App() {
@@ -104,7 +111,7 @@ export default function App() {
     setShowReview(false);
     setShowBookings(false);
     setShowAssistant(false);
-      setShowSupport(false);
+    setShowSupport(false);
   }
 
   function handleBookClick(event) {
@@ -141,117 +148,118 @@ export default function App() {
     filter === "all" ? events : events.filter((event) => event.category === filter);
 
   return (
-    <div>
-      <div className="bg-grid" aria-hidden="true" />
-      <div className="bg-blobs" aria-hidden="true">
-        <span className="blob blob-orange" />
-        <span className="blob blob-violet" />
-        <span className="blob blob-pink" />
-      </div>
+    <div className="page">
+      {notice && <div className="toast" role="status">{notice}</div>}
 
-      {notice && <div className="toast">{notice}</div>}
-
-      <header className="hero">
-        <nav className="nav">
-          <span className="brand">Event Tickets</span>
-          <div className="nav-right">
-            {userEmail ? (
-              <>
-                <button className="ghost" onClick={() => setShowBookings(true)}>
-                  My bookings
-                </button>
-                <button className="ghost" onClick={() => setShowSupport(true)}>
-                  Contact support
-                </button>
-                {isAdmin && (
-                  <button className="ghost" onClick={() => setShowReview(true)}>
-                    Review replies
-                  </button>
-                )}
-                <span className="who">{userEmail}</span>
-                <button className="ghost" onClick={handleLogout}>
-                  Log out
-                </button>
-              </>
-            ) : (
-              <button className="ghost" onClick={() => setShowAuth(true)}>
-                Log in
+      <header className="nav">
+        <span className="brand">Event Tickets</span>
+        <nav className="nav-right">
+          <button className="nav-link" onClick={handleAssistantClick}>
+            Ask a question
+          </button>
+          {userEmail ? (
+            <>
+              <button className="nav-link" onClick={() => setShowBookings(true)}>
+                My bookings
               </button>
-            )}
-          </div>
+              <button className="nav-link" onClick={() => setShowSupport(true)}>
+                Contact support
+              </button>
+              {isAdmin && (
+                <button className="nav-link" onClick={() => setShowReview(true)}>
+                  Review replies
+                </button>
+              )}
+              <span className="who">{userEmail}</span>
+              <button className="nav-link underlined" onClick={handleLogout}>
+                Log out
+              </button>
+            </>
+          ) : (
+            <button className="nav-link underlined" onClick={() => setShowAuth(true)}>
+              Log in
+            </button>
+          )}
         </nav>
-        <h1>
-          Live events. <span>Real seats.</span>
-        </h1>
-        <p>Pick an event, grab your tickets, and ask the assistant about the booking rules.</p>
       </header>
 
-      <main className="container">
-        {loading && slow && (
-          <div className="banner">
-            Waking up the server. The free plan sleeps when idle, so this can take up to a minute.
-          </div>
-        )}
-        {loading && !slow && <p className="muted">Loading events...</p>}
-        {error && <div className="error">{error}</div>}
-
-        {!loading && !error && events.length === 0 && (
-          <p className="muted">No events yet.</p>
-        )}
-
+      <div className="intro">
+        <h1>{headline(events.length)}</h1>
         {events.length > 0 && (
           <div className="filters">
             {categories.map((category) => (
               <button
                 key={category}
-                className={filter === category ? "filter active" : "filter"}
+                className={filter === category ? "nav-link active" : "nav-link"}
+                aria-pressed={filter === category}
                 onClick={() => setFilter(category)}
               >
-                {category}
+                {category === "all" ? "All" : category}
               </button>
             ))}
           </div>
         )}
+      </div>
+
+      <main>
+        {loading && slow && (
+          <div className="banner">
+            Waking up the server. The free plan sleeps when idle, so this can take up to a minute.
+          </div>
+        )}
+        {loading && !slow && <p>Loading events...</p>}
+        {error && <div className="error">{error}</div>}
+        {!loading && !error && events.length === 0 && <p>No events yet.</p>}
 
         <div className="tickets">
-          {visible.map((event) => {
-            const parts = dateParts(event.starts_at);
-            return (
-              <div className="ticket" key={event.id}>
-                <div className="stub">
-                  <span className="month">{parts.month}</span>
-                  <span className="day">{parts.day}</span>
-                  <span className="time">{parts.time}</span>
+          {visible.map((event) => (
+            <article className={`ticket paper-${events.indexOf(event) % 4}`} key={event.id}>
+              <div className="ticket-body">
+                <div className="ticket-top">
+                  <span>{event.venue}</span>
+                  <span>{event.category}</span>
                 </div>
-                <div className="ticket-body">
-                  <span className="pill">{event.category}</span>
-                  <h3>{event.name}</h3>
-                  <span className="venue">{event.venue}</span>
-                  <div className="ticket-bottom">
-                    <div>
-                      <div className="price">₹{event.ticket_price}</div>
-                      <div className={seatsClass(event.seats_available)}>
-                        {seatsText(event.seats_available)}
-                      </div>
-                    </div>
-                    <button
-                      className="book"
-                      disabled={event.seats_available === 0}
-                      onClick={() => handleBookClick(event)}
-                    >
-                      Book
-                    </button>
+                <h2>{event.name}</h2>
+                <dl>
+                  <div>
+                    <dt>Date</dt>
+                    <dd>{dateText(event.starts_at)}</dd>
                   </div>
-                </div>
+                  <div>
+                    <dt>Time</dt>
+                    <dd>{timeText(event.starts_at)}</dd>
+                  </div>
+                  <div>
+                    <dt>Left</dt>
+                    <dd className={event.seats_available <= 10 ? "low" : ""}>
+                      {seatsText(event.seats_available)}
+                    </dd>
+                  </div>
+                </dl>
               </div>
-            );
-          })}
+              <div className="stub">
+                <span className="price">₹{event.ticket_price}</span>
+                <span className="per">per person</span>
+                <button
+                  className="book"
+                  aria-label={`Book ${event.name}`}
+                  disabled={event.seats_available === 0}
+                  onClick={() => handleBookClick(event)}
+                >
+                  Book
+                </button>
+              </div>
+            </article>
+          ))}
         </div>
       </main>
 
-      <button className="assistant-fab" onClick={handleAssistantClick}>
-        Ask the assistant
-      </button>
+      <footer className="footer">
+        <span>Up to 10 tickets in one booking. You can cancel any time.</span>
+        <button className="nav-link underlined" onClick={handleAssistantClick}>
+          Question about the rules? Ask here
+        </button>
+      </footer>
 
       {showAuth && (
         <AuthModal onClose={() => setShowAuth(false)} onSuccess={handleAuthSuccess} />
