@@ -1,11 +1,14 @@
 import os
+import logging
 
 from dotenv import load_dotenv
 from groq import Groq
 
 load_dotenv()
 
-DEFAULT_MODEL = "llama-3.3-70b-versatile"
+log = logging.getLogger("uvicorn.error")
+
+DEFAULT_MODEL = "openai/gpt-oss-120b"
 
 
 class LLMUnavailable(Exception):
@@ -29,6 +32,7 @@ def make_groq_llm():
                 max_tokens=1000,
             )
         except Exception as error:
+            log.error("Assistant failed with model %s: %s", model, error)
             raise LLMUnavailable(str(error)) from error
         return (response.choices[0].message.content or "").strip()
 
