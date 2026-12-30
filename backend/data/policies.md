@@ -21,3 +21,11 @@ Events are grouped into categories such as concert, sports and theatre. You can 
 # Seat availability
 
 Each event shows how many seats are still available. When no seats are left, new bookings for that event are refused.
+
+# Cancelling a booking
+
+To cancel, open My bookings, choose how many tickets to cancel, then press cancel. You can cancel your own booking at any time. When you cancel, the seats go back on sale straight away. A cancellation cannot be undone, but you can make a new booking if seats are left. A booking that is already cancelled cannot be cancelled again.
+
+You can cancel only some of the tickets in a booking. The seats you cancel go back on sale straight away, and the rest of your booking stays confirmed. If you cancel all of the tickets, the whole booking is cancelled.
+
+# Ticket prices
